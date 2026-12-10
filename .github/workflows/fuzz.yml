@@ -15,6 +15,15 @@ permissions:
 jobs:
   fuzz:
     runs-on: ubuntu-latest
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      # Same binary cache as ci.yml/sanitizers.yml: prebuilt packages avoid
+      # compiling every dependency from source on each run.
+      VCPKG_BINARY_SOURCES: "clear;x-gha,readwrite"
+      # liburing's port runs a parallel `make install` that races on the
+      # debug include dir ("install: invalid target ...debug/../include").
+      # Serial builds make a cold-cache source build deterministic.
+      VCPKG_MAX_CONCURRENCY: "1"
     steps:
     - uses: actions/checkout@v7
 
@@ -22,7 +31,7 @@ jobs:
       uses: actions/cache@v6
       with:
         path: |
-          build_asan/vcpkg_installed
+          build_fuzz/vcpkg_installed
           vcpkg/downloads
         key: ${{ runner.os }}-vcpkg-manifest-v1-${{ hashFiles('vcpkg.json') }}
         restore-keys: |
