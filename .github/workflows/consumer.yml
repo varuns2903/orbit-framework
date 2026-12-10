@@ -32,7 +32,7 @@ permissions:
 jobs:
   fetchcontent:
     name: FetchContent consumer (Debug, sanitizers ${{ matrix.sanitizers }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -96,7 +96,7 @@ jobs:
   # liburing as CMake packages, so an incomplete manifest fails here.
   scaffold:
     name: orbit new + orbit build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
 
     env:

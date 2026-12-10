@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   fuzz:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
       # Same binary cache as ci.yml/sanitizers.yml: prebuilt packages avoid
