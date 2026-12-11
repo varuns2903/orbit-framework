@@ -5,7 +5,13 @@
 #include <ngtcp2/ngtcp2_crypto.h>
 #if defined(USE_NGTCP2_CRYPTO_OSSL)
 #include <ngtcp2/ngtcp2_crypto_ossl.h>
-#define NGTCP2_CRYPTO_CONFIGURE_SERVER_CONTEXT(ssl_ctx) (0)
+// The ossl backend needs no server-context setup. An inline function (rather
+// than a literal `(0)`) keeps `if (CONFIGURE(ctx) != 0)` from being a constant
+// condition, which MSVC rejects as C4127 under /WX.
+namespace orbit::quic_compat {
+inline int configure_server_context_noop(void*) noexcept { return 0; }
+}
+#define NGTCP2_CRYPTO_CONFIGURE_SERVER_CONTEXT(ssl_ctx) ::orbit::quic_compat::configure_server_context_noop(ssl_ctx)
 #elif defined(USE_NGTCP2_CRYPTO_QUICTLS)
 #include <ngtcp2/ngtcp2_crypto_quictls.h>
 #define NGTCP2_CRYPTO_CONFIGURE_SERVER_CONTEXT(ssl_ctx) ngtcp2_crypto_quictls_configure_server_context(ssl_ctx)
