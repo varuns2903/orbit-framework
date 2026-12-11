@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-latest, windows-2022]
 
     env:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
@@ -39,7 +39,7 @@ jobs:
           ${{ runner.os }}-vcpkg-manifest-v1-
 
     - name: Install Additional Tools (Ubuntu)
-      if: matrix.os == 'ubuntu-latest'
+      if: matrix.os == 'ubuntu-24.04'
       run: |
         sudo apt-get update
         sudo apt-get install -y valgrind wrk
@@ -105,13 +105,13 @@ jobs:
         # vcpkg's http3-tests feature provides libcurl with HTTP/3.
         ORBIT_REQUIRE_HTTP3_TESTS: "1"
         # Linux only: the PostgreSQL tests are not built elsewhere.
-        ORBIT_REQUIRE_POSTGRES_TESTS: ${{ matrix.os == 'ubuntu-latest' && '1' || '' }}
+        ORBIT_REQUIRE_POSTGRES_TESTS: ${{ matrix.os == 'ubuntu-24.04' && '1' || '' }}
       # A hung test fails within minutes instead of holding the runner for
       # GitHub's 6-hour job limit.
       run: ctest -C Release --output-on-failure --timeout 300
 
     - name: Run Memory Leak Detection (Ubuntu)
-      if: matrix.os == 'ubuntu-latest'
+      if: matrix.os == 'ubuntu-24.04'
       working-directory: build
       # Valgrind runs the suite many times slower; client timeouts in the
       # tests are scaled to match (#150).
@@ -120,7 +120,7 @@ jobs:
       run: valgrind --leak-check=full --error-exitcode=1 ./http_server_tests
 
     - name: Run Load Test (Ubuntu)
-      if: matrix.os == 'ubuntu-latest'
+      if: matrix.os == 'ubuntu-24.04'
       working-directory: build
       run: |
         ./basic_server &

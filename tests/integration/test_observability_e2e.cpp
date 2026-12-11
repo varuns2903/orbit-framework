@@ -217,9 +217,9 @@ TEST(LoggerFormatTest, FieldsAreEscapedAndQuoted) {
 
     orbit::utils::Logger::set_sink(nullptr);
     ASSERT_EQ(lines.size(), 2u);
-    EXPECT_NE(lines[0].find(R"("msg":"say \"hi\"\n")"), std::string::npos) << lines[0];
-    EXPECT_NE(lines[0].find(R"("k":"a\tb")"), std::string::npos) << lines[0];
-    EXPECT_NE(lines[0].find(R"("source":"file.cpp:7")"), std::string::npos) << lines[0];
+    EXPECT_NE(lines[0].find("\"msg\":\"say \\\"hi\\\"\\n\""), std::string::npos) << lines[0];
+    EXPECT_NE(lines[0].find("\"k\":\"a\\tb\""), std::string::npos) << lines[0];
+    EXPECT_NE(lines[0].find("\"source\":\"file.cpp:7\""), std::string::npos) << lines[0];
     EXPECT_NE(lines[1].find("user=\"two words\" n=3"), std::string::npos) << lines[1];
     EXPECT_EQ(lines[1].find("\033["), std::string::npos) << "no colors when writing to a sink";
 }
